@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { supabase } from '../supabaseClient'; // Lura: muna cikin src, don haka '../supabaseClient' ne
+import { supabase } from '../supabaseClient';
 import Login from './Login';
 import { 
   MdHome, MdHistory, MdHeadsetMic, MdPerson, MdNotifications, 
