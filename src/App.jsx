@@ -1,16 +1,39 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { supabase } from '../supabaseClient'; // Lura: muna cikin src, don haka '../supabaseClient' ne
+import Login from './Login';
 import { 
   MdHome, MdHistory, MdHeadsetMic, MdPerson, MdNotifications, 
   MdDarkMode, MdVisibility, MdAdd, MdAccountBalance, MdCreditCard, 
   MdSecurity, MdPhoneAndroid, MdLanguage, MdTv, MdFlashOn, 
   MdLocalOffer, MdSync, MdSchool, MdGridOn, MdArrowBack, 
-  MdSearch, MdTune, MdVerifiedUser, MdLockOutline, MdChevronRight
+  MdSearch, MdTune, MdVerifiedUser, MdReceipt, MdChevronRight
 } from 'react-icons/md';
-import { FaFingerprint } from 'react-icons/fa';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
+  const [session, setSession] = useState(null);
 
+  // Wannan yana duba ko mutum ya shiga (login)
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+    });
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+    });
+
+    return () => subscription.unsubscribe();
+  }, []);
+
+  // Idan babu session (mutum bai shiga ba), nuna Login
+  if (!session) {
+    return <Login />;
+  }
+
+  // Idan ya shiga, nuna Dashboard
   return (
     <div className="max-w-md mx-auto min-h-screen bg-gray-50 pb-20 relative shadow-2xl overflow-hidden">
       
@@ -97,7 +120,7 @@ export default function App() {
         </div>
       )}
 
-      {/* PROFILE VIEW (Daga hoto na 1 da 5) */}
+      {/* PROFILE VIEW */}
       {activeTab === 'profile' && (
         <div className="px-4 pb-4">
            <div className="flex items-center justify-between mb-6 mt-2">
@@ -161,7 +184,7 @@ export default function App() {
         </div>
       )}
 
-      {/* HISTORY VIEW (Daga hoto na 4) */}
+      {/* HISTORY VIEW */}
       {activeTab === 'history' && (
         <div className="px-4 pb-4">
           <div className="flex items-center gap-4 mb-6 mt-2">
